@@ -1,0 +1,805 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>VYBEX — Discover Your World</title>
+
+<style>
+:root{
+ --bg:#090914;
+ --panel:#141426;
+ --panel2:#1d1d34;
+ --text:#fff;
+ --muted:#999ab2;
+ --purple:#9d5cff;
+ --pink:#ff438d;
+ --cyan:#28e5ee;
+ --border:#ffffff12;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+body.light{
+ --bg:#f4f3fa;--panel:#fff;--panel2:#e9e7f3;
+ --text:#171526;--muted:#77758b;--border:#00000012;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{
+ max-width:1400px;margin:auto;min-height:100vh;
+ display:grid;grid-template-columns:235px 1fr;
+}
+.sidebar{
+ position:sticky;top:0;height:100vh;
+ padding:25px 17px;border-right:1px solid var(--border);
+ display:flex;flex-direction:column;gap:25px;
+}
+.logo{
+ font-size:29px;font-weight:1000;letter-spacing:2px;
+ background:linear-gradient(100deg,var(--cyan),var(--purple),var(--pink));
+ background-clip:text;color:transparent;
+}
+.logo small{
+ display:block;font-size:10px;color:var(--muted);
+ letter-spacing:3px;margin-top:4px;
+}
+.nav{display:grid;gap:8px}
+.nav button{
+ background:none;border:0;color:var(--muted);
+ text-align:left;padding:13px;border-radius:12px;
+ font-weight:700;font-size:14px;
+}
+.nav button.active,.nav button:hover{
+ background:var(--panel2);color:var(--text);
+}
+.sidebar-bottom{margin-top:auto}
+.main{min-width:0}
+.topbar{
+ height:75px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 25px;
+ border-bottom:1px solid var(--border);
+ position:sticky;top:0;background:var(--bg);
+ z-index:10;
+}
+.search{
+ width:min(420px,60%);background:var(--panel);
+ border:1px solid var(--border);padding:12px 16px;
+ border-radius:30px;color:var(--text);outline:none;
+}
+.top-actions{display:flex;gap:10px}
+.small-btn{
+ background:var(--panel);color:var(--text);
+ border:1px solid var(--border);padding:10px 14px;
+ border-radius:12px;
+}
+.content{padding:22px 25px 100px}
+.section{display:none}
+.section.active{display:block}
+.heading{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;margin-bottom:20px;
+}
+.heading h2{margin:0;font-size:23px}
+.muted{color:var(--muted);font-size:13px}
+.pills{display:flex;gap:9px;overflow-x:auto;margin-bottom:20px}
+.pill{
+ border:1px solid var(--border);background:var(--panel);
+ color:var(--muted);border-radius:30px;
+ padding:10px 16px;white-space:nowrap;
+}
+.pill.active{background:var(--panel2);color:var(--text);border-color:var(--purple)}
+/* Video feed */
+.feed{
+ display:grid;grid-template-columns:minmax(0,650px) 260px;
+ justify-content:center;gap:25px;
+}
+.video-list{display:grid;gap:25px}
+.video-card{
+ display:grid;grid-template-columns:minmax(0,1fr) 60px;
+ gap:12px;max-width:650px;margin:auto;width:100%;
+}
+.video{
+ position:relative;aspect-ratio:9/14;
+ max-height:720px;width:100%;
+ background:#17172d;border-radius:18px;
+ overflow:hidden;
+}
+.video video{
+ width:100%;height:100%;object-fit:cover;
+}
+.video-art{
+ position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:25px;
+ background:linear-gradient(145deg,#23114a,#152d59,#651c68);
+}
+.video-art:before{
+ content:"";position:absolute;width:220px;height:220px;
+ border:1px solid #ffffff55;border-radius:50%;
+ box-shadow:0 0 80px #b64aff88;
+}
+.video-art div{z-index:1}
+.video-art strong{
+ display:block;font-size:30px;
+ text-shadow:0 3px 20px #000;
+}
+.video-art span{font-size:12px;color:#ddd}
+.video-info{
+ position:absolute;bottom:0;left:0;right:0;
+ padding:55px 15px 17px;
+ background:linear-gradient(transparent,#000c);
+ color:white;z-index:2;
+}
+.creator{font-weight:800;font-size:14px}
+.description{font-size:13px;line-height:1.5;margin-top:8px}
+.music{font-size:12px;margin-top:10px;color:#eee}
+.actions{
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:flex-end;gap:19px;padding-bottom:10px;
+}
+.avatar{
+ width:43px;height:43px;border-radius:50%;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,var(--purple),var(--pink));
+ font-weight:900;color:white;
+}
+.action{
+ border:0;background:none;color:var(--text);
+ font-size:24px;text-align:center;padding:0;
+}
+.action span{
+ display:block;font-size:11px;margin-top:4px;
+ font-weight:700;
+}
+.action.liked{color:var(--pink)}
+.follow-mini{
+ border:0;border-radius:50%;background:var(--pink);
+ color:white;width:20px;height:20px;margin-top:-15px;
+}
+.side-panel{
+ position:sticky;top:100px;height:max-content;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:18px;padding:17px;
+}
+.side-panel h3{font-size:15px}
+.trend{
+ padding:12px 0;border-bottom:1px solid var(--border);
+ font-size:13px;
+}
+.trend strong{display:block;margin-bottom:5px}
+.creator-row{display:flex;align-items:center;gap:10px;margin:15px 0;font-size:13px}
+.creator-row .avatar{width:35px;height:35px}
+/* Discover */
+.discover-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.discover-card{
+ position:relative;aspect-ratio:3/4;border-radius:13px;
+ overflow:hidden;background:linear-gradient(145deg,#302052,#122f59);
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:15px;cursor:pointer;
+}
+.discover-card:nth-child(3n+2){background:linear-gradient(145deg,#5b164a,#22214c)}
+.discover-card:nth-child(3n+3){background:linear-gradient(145deg,#104c54,#25204e)}
+.discover-card strong{font-size:17px}
+.discover-card span{position:absolute;bottom:12px;font-size:12px}
+/* Upload */
+.upload-box{
+ background:var(--panel);border:2px dashed var(--purple);
+ border-radius:20px;padding:35px 20px;text-align:center;
+ max-width:650px;margin:auto;
+}
+.upload-box input{max-width:100%;margin:15px 0}
+.field{
+ width:100%;padding:13px;background:var(--bg);
+ color:var(--text);border:1px solid var(--border);
+ border-radius:10px;margin:7px 0;outline:none;
+}
+.primary{
+ border:0;background:linear-gradient(100deg,var(--purple),var(--pink));
+ color:white;padding:13px 20px;border-radius:12px;
+ font-weight:800;
+}
+.upload-preview{
+ width:100%;max-height:350px;object-fit:contain;
+ margin:10px 0;border-radius:12px;
+}
+/* Profile */
+.profile-head{
+ display:flex;align-items:center;gap:20px;
+ background:var(--panel);padding:25px;border-radius:18px;
+}
+.profile-head .avatar{width:85px;height:85px;font-size:25px}
+.profile-stats{display:flex;gap:22px;margin-top:15px;font-size:13px}
+.profile-stats strong{display:block;font-size:19px}
+.profile-tabs{display:flex;gap:20px;margin:25px 0;border-bottom:1px solid var(--border);padding-bottom:12px}
+.profile-tabs button{background:none;border:0;color:var(--muted)}
+/* Comments */
+.modal{
+ display:none;position:fixed;inset:0;background:#000b;
+ z-index:30;align-items:center;justify-content:center;padding:15px;
+}
+.modal.show{display:flex}
+.modal-box{
+ background:var(--panel);padding:22px;border-radius:18px;
+ width:min(450px,100%);max-height:80vh;overflow:auto;
+}
+.comment-list{max-height:260px;overflow:auto}
+.comment{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.comment strong{display:block;margin-bottom:5px}
+.bottom-nav{display:none}
+.empty{text-align:center;padding:50px 15px;color:var(--muted)}
+@media(max-width:850px){
+ .app{grid-template-columns:1fr}
+ .sidebar{display:none}
+ .topbar{height:65px;padding:0 14px}
+ .content{padding:17px 12px 95px}
+ .feed{grid-template-columns:minmax(0,1fr)}
+ .side-panel{display:none}
+ .video-card{max-width:550px;grid-template-columns:minmax(0,1fr) 48px;gap:7px}
+ .actions{gap:16px}
+ .bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;justify-content:space-around;
+  padding:10px 4px calc(10px + env(safe-area-inset-bottom));
+  background:var(--bg);border-top:1px solid var(--border);
+  z-index:20;
+ }
+ .bottom-nav button{
+  border:0;background:none;color:var(--muted);
+  font-size:11px;display:grid;gap:4px;
+ }
+ .bottom-nav button span{font-size:20px}
+ .bottom-nav button.active{color:var(--purple)}
+ .discover-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:390px){
+ .video-card{grid-template-columns:minmax(0,1fr) 43px}
+ .action{font-size:21px}
+ .top-actions .small-btn{padding:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">VYBEX<small>DISCOVER YOUR WORLD</small></div>
+
+ <nav class="nav" id="desktopNav">
+  <button class="active" data-page="home">⌂ &nbsp; For You</button>
+  <button data-page="following">♡ &nbsp; Following</button>
+  <button data-page="discover">⌕ &nbsp; Discover</button>
+  <button data-page="upload">＋ &nbsp; Upload video</button>
+  <button data-page="messages">✉ &nbsp; Messages</button>
+  <button data-page="saved">▣ &nbsp; Collections</button>
+  <button data-page="history">◷ &nbsp; Watch history</button>
+  <button data-page="studio">▤ &nbsp; Creator studio</button>
+  <button data-page="profile">◉ &nbsp; My profile</button>
+ </nav>
+
+ <div class="sidebar-bottom">
+  <button class="small-btn" onclick="toggleTheme()">◐ Change theme</button>
+  <p class="muted">VYBEX v1.0 · Demo</p>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <input class="search" id="search" placeholder="Search videos, creators..." onkeydown="if(event.key==='Enter')searchContent()">
+  <div class="top-actions">
+   <button class="small-btn" onclick="toggleTheme()">◐</button>
+   <button class="small-btn" onclick="navigate('profile')">◉</button>
+  </div>
+ </header>
+
+ <div class="content">
+
+ <!-- HOME -->
+ <section class="section active" id="home">
+  <div class="heading">
+   <div>
+    <h2>Explore your world.</h2>
+    <p class="muted">Discover videos, creators and new ideas.</p>
+   </div>
+  </div>
+  <div class="pills">
+   <button class="pill active" onclick="setCategory('All',this)">All</button>
+   <button class="pill" onclick="setCategory('Music',this)">Music</button>
+   <button class="pill" onclick="setCategory('Sports',this)">Sports</button>
+   <button class="pill" onclick="setCategory('Gaming',this)">Gaming</button>
+   <button class="pill" onclick="setCategory('Comedy',this)">Comedy</button>
+   <button class="pill" onclick="setCategory('Lifestyle',this)">Lifestyle</button>
+   <button class="pill" onclick="setCategory('Education',this)">Education</button>
+  </div>
+
+  <div class="feed">
+   <div class="video-list" id="homeFeed"></div>
+   <aside class="side-panel">
+    <h3>🔥 Trending now</h3>
+    <div id="trends"></div>
+    <h3>Suggested creators</h3>
+    <div id="suggested"></div>
+    <p class="muted">Create. Discover. Connect.</p>
+   </aside>
+  </div>
+ </section>
+
+ <!-- FOLLOWING -->
+ <section class="section" id="following">
+  <div class="heading"><h2>Following</h2></div>
+  <div class="video-list" id="followingFeed"></div>
+ </section>
+
+ <!-- DISCOVER -->
+ <section class="section" id="discover">
+  <div class="heading">
+   <h2>Discover</h2>
+   <span class="muted">Explore what's happening</span>
+  </div>
+  <div class="discover-grid" id="discoverGrid"></div>
+ </section>
+
+ <!-- UPLOAD -->
+ <section class="section" id="upload">
+  <div class="heading"><h2>Create something.</h2></div>
+  <div class="upload-box">
+   <div style="font-size:45px">＋</div>
+   <h2>Upload your video</h2>
+   <p class="muted">Choose a video from your device.</p>
+   <input type="file" id="videoFile" accept="video/*">
+   <video id="preview" class="upload-preview" controls style="display:none"></video>
+   <input class="field" id="videoTitle" placeholder="Write a video caption...">
+   <input class="field" id="videoCategory" placeholder="Category e.g. Music">
+   <button class="primary" onclick="publishVideo()">Publish video</button>
+   <p class="muted">Demo: videos are stored locally in this browser session.</p>
+  </div>
+ </section>
+
+ <!-- PROFILE -->
+ <section class="section" id="profile">
+  <div class="heading"><h2>Your profile</h2>
+   <button class="small-btn" onclick="editProfile()">Edit profile</button>
+  </div>
+  <div class="profile-head">
+   <div class="avatar" id="profileAvatar">V</div>
+   <div>
+    <h2 id="profileName">VYBEX Creator</h2>
+    <p class="muted" id="profileHandle">@vybexcreator</p>
+    <div class="profile-stats">
+     <div><strong id="myFollowing">0</strong>Following</div>
+     <div><strong id="myLikes">0</strong>Likes</div>
+     <div><strong id="myPosts">0</strong>Videos</div>
+    </div>
+   </div>
+  </div>
+  <div class="profile-tabs">
+   <button onclick="showProfileTab('posts')">Videos</button>
+   <button onclick="showProfileTab('saved')">Saved</button>
+  </div>
+  <div class="discover-grid" id="profileGrid"></div>
+ </section>
+
+ <!-- SAVED -->
+ <section class="section" id="saved">
+  <div class="heading"><h2>Your collections</h2></div>
+  <div class="video-list" id="savedFeed"></div>
+ </section>
+
+ <!-- HISTORY -->
+ <section class="section" id="history">
+  <div class="heading"><h2>Watch history</h2>
+   <button class="small-btn" onclick="clearHistory()">Clear history</button>
+  </div>
+  <div class="video-list" id="historyFeed"></div>
+ </section>
+
+ <!-- MESSAGES -->
+ <section class="section" id="messages">
+  <div class="heading"><h2>Messages</h2></div>
+  <div class="upload-box">
+   <div style="font-size:40px">✉</div>
+   <h3>VYBEX Messages</h3>
+   <p class="muted">Your private conversations will appear here.</p>
+   <p class="muted">Real messaging will be activated when we connect the database.</p>
+  </div>
+ </section>
+
+ <!-- STUDIO -->
+ <section class="section" id="studio">
+  <div class="heading"><h2>Creator Studio</h2></div>
+  <div class="profile-head">
+   <div>
+    <h3>Creator dashboard</h3>
+    <p class="muted">Manage your VYBEX content.</p>
+    <div class="profile-stats">
+     <div><strong id="studioPosts">0</strong>Posts</div>
+     <div><strong id="studioLikes">0</strong>Likes</div>
+    </div>
+   </div>
+  </div>
+  <br>
+  <button class="primary" onclick="navigate('upload')">＋ Upload a video</button>
+  <div id="studioList" style="margin-top:20px"></div>
+ </section>
+
+ </div>
+</main>
+</div>
+
+<nav class="bottom-nav" id="mobileNav">
+ <button class="active" data-page="home"><span>⌂</span>Home</button>
+ <button data-page="discover"><span>⌕</span>Discover</button>
+ <button data-page="upload"><span>＋</span>Create</button>
+ <button data-page="saved"><span>▣</span>Saved</button>
+ <button data-page="profile"><span>◉</span>Profile</button>
+</nav>
+
+<!-- COMMENTS MODAL -->
+<div class="modal" id="commentModal">
+ <div class="modal-box">
+  <div class="heading">
+   <h3>Comments</h3>
+   <button class="small-btn" onclick="closeComments()">✕</button>
+  </div>
+  <div class="comment-list" id="commentList"></div>
+  <input class="field" id="commentInput" placeholder="Write a comment...">
+  <button class="primary" onclick="sendComment()">Post comment</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let currentUser={
+ name:localStorage.getItem("vybexName")||"VYBEX Creator",
+ handle:localStorage.getItem("vybexHandle")||"@vybexcreator"
+};
+
+let videos=[
+ {id:1,user:"Maya Music",handle:"@mayamusic",title:"Welcome to the world of music 🎵",category:"Music",likes:1240,comments:[],art:"MUSIC IS LIFE",color:"music",following:false},
+ {id:2,user:"Football Zone",handle:"@footballzone",title:"Football moments that inspire us ⚽",category:"Sports",likes:893,comments:[],art:"FOOTBALL WORLD",following:false},
+ {id:3,user:"Tech Explorer",handle:"@techexplorer",title:"Discover something new every day.",category:"Education",likes:652,comments:[],art:"EXPLORE TECH",following:false},
+ {id:4,user:"Gaming World",handle:"@gamingworld",title:"Gaming community. Let's play! 🎮",category:"Gaming",likes:2180,comments:[],art:"LEVEL UP",following:false},
+ {id:5,user:"Daily Laughs",handle:"@dailylaughs",title:"A little laughter makes the day better 😂",category:"Comedy",likes:452,comments:[],art:"GOOD VIBES",following:false},
+ {id:6,user:"Creative Life",handle:"@creativelife",title:"Create something amazing today.",category:"Lifestyle",likes:321,comments:[],art:"BE CREATIVE",following:false}
+];
+
+let following=new Set();
+let liked=new Set();
+let saved=new Set();
+let history=[];
+let myVideoIds=[];
+let activeCategory="All";
+let activeCommentId=null;
+let previewURL=null;
+let profileTab="posts";
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function navigate(page){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ renderAll();
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.addEventListener("click",()=>navigate(b.dataset.page));
+});
+
+function setCategory(category,button){
+ activeCategory=category;
+ document.querySelectorAll(".pills .pill").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderFeed("homeFeed",videos.filter(v=>category==="All"||v.category.toLowerCase()===category.toLowerCase()));
+}
+
+function videoArt(v){
+ if(v.url){
+  return `<video src="${v.url}" controls loop playsinline preload="metadata"></video>`;
+ }
+ return `<div class="video-art"><div><strong>${escapeHTML(v.art||"VYBEX")}</strong><span>VYBEX ORIGINAL EXPERIENCE</span></div></div>`;
+}
+
+function renderFeed(elementId,list){
+ const el=$(elementId);
+ if(!list.length){
+  el.innerHTML='<div class="empty">Nothing here yet. Discover something new!</div>';
+  return;
+ }
+ el.innerHTML=list.map(v=>`
+ <article class="video-card">
+  <div class="video">
+   ${videoArt(v)}
+   <div class="video-info">
+    <div class="creator">${escapeHTML(v.user)} · ${escapeHTML(v.handle)}</div>
+    <div class="description">${escapeHTML(v.title)}</div>
+    <div class="music">♫ Original sound · VYBEX</div>
+   </div>
+  </div>
+  <div class="actions">
+   <div>
+    <div class="avatar">${escapeHTML(v.user.charAt(0).toUpperCase())}</div>
+    ${v.handle!==currentUser.handle?`<button class="follow-mini" onclick="toggleFollow('${v.handle}')">${following.has(v.handle)?'✓':'+'}</button>`:''}
+   </div>
+   <button class="action ${liked.has(v.id)?'liked':''}" onclick="toggleLike(${v.id})">♥<span>${formatNumber(v.likes+(liked.has(v.id)?1:0))}</span></button>
+   <button class="action" onclick="openComments(${v.id})">▢<span>${v.comments.length}</span></button>
+   <button class="action ${saved.has(v.id)?'liked':''}" onclick="toggleSave(${v.id})">▣<span>Save</span></button>
+   <button class="action" onclick="shareVideo(${v.id})">↗<span>Share</span></button>
+  </div>
+ </article>`).join("");
+
+ el.querySelectorAll(".video video").forEach(video=>{
+  video.addEventListener("play",()=>{
+   const card=video.closest(".video-card");
+   const title=card.querySelector(".description")?.textContent;
+   const item=videos.find(v=>v.title===title);
+   if(item&&!history.includes(item.id)){
+    history.unshift(item.id);
+    history=history.slice(0,100);
+   }
+  });
+ });
+}
+
+function formatNumber(n){
+ return n>=1000000?(n/1000000).toFixed(1)+"M":
+ n>=1000?(n/1000).toFixed(1)+"K":n;
+}
+
+function toggleLike(id){
+ if(liked.has(id))liked.delete(id);
+ else liked.add(id);
+ renderAll();
+}
+
+function toggleSave(id){
+ if(saved.has(id))saved.delete(id);
+ else saved.add(id);
+ renderAll();
+}
+
+function toggleFollow(handle){
+ if(following.has(handle))following.delete(handle);
+ else following.add(handle);
+ renderAll();
+}
+
+function openComments(id){
+ activeCommentId=id;
+ const v=videos.find(v=>v.id===id);
+ $("commentList").innerHTML=v.comments.length?
+ v.comments.map(c=>`<div class="comment"><strong>${escapeHTML(c.user)}</strong>${escapeHTML(c.text)}</div>`).join("")
+ :'<p class="muted">Be the first to comment.</p>';
+ $("commentModal").classList.add("show");
+}
+
+function closeComments(){
+ $("commentModal").classList.remove("show");
+}
+
+function sendComment(){
+ const input=$("commentInput");
+ const value=input.value.trim();
+ if(!value||activeCommentId===null)return;
+ const v=videos.find(v=>v.id===activeCommentId);
+ v.comments.push({user:currentUser.name,text:value});
+ input.value="";
+ openComments(activeCommentId);
+ renderAll();
+}
+
+function shareVideo(id){
+ const v=videos.find(v=>v.id===id);
+ const text="Check out this video on VYBEX: "+v.title;
+ if(navigator.share){
+  navigator.share({title:"VYBEX",text}).catch(()=>{});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(text).then(()=>alert("Video description copied!"));
+ }else alert(text);
+}
+
+function searchContent(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q)return;
+ navigate("discover");
+ const found=videos.filter(v=>
+  (v.title+" "+v.user+" "+v.category+" "+v.handle).toLowerCase().includes(q)
+ );
+ renderFeed("homeFeed",found);
+ $("discoverGrid").innerHTML=found.length?
+ found.map(v=>`<div class="discover-card" onclick="playFromDiscover(${v.id})"><strong>${escapeHTML(v.art||v.title)}</strong><span>${escapeHTML(v.user)}</span></div>`).join("")
+ :'<div class="empty">No results found.</div>';
+}
+
+function playFromDiscover(id){
+ const v=videos.find(x=>x.id===id);
+ navigate("home");
+ renderFeed("homeFeed",[v]);
+}
+
+function publishVideo(){
+ const file=$("videoFile").files[0];
+ const title=$("videoTitle").value.trim();
+ const category=$("videoCategory").value.trim()||"Lifestyle";
+ if(!file||!title){
+  alert("Please choose a video and enter a caption.");
+  return;
+ }
+ if(!file.type.startsWith("video/")){
+  alert("Please choose a video file.");
+  return;
+ }
+ if(file.size>100*1024*1024){
+  alert("Demo upload limit is 100 MB.");
+  return;
+ }
+
+ const url=URL.createObjectURL(file);
+ const v={
+  id:Date.now(),
+  user:currentUser.name,
+  handle:currentUser.handle,
+  title,category,likes:0,comments:[],url,
+  art:"YOUR VIDEO"
+ };
+ videos.unshift(v);
+ myVideoIds.push(v.id);
+
+ $("videoFile").value="";
+ $("videoTitle").value="";
+ $("videoCategory").value="";
+ $("preview").style.display="none";
+ $("preview").removeAttribute("src");
+ if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}
+ alert("Your video has been published in this demo!");
+ navigate("home");
+}
+
+$("videoFile").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=URL.createObjectURL(file);
+ $("preview").src=previewURL;
+ $("preview").style.display="block";
+});
+
+function editProfile(){
+ const name=prompt("Enter your display name:",currentUser.name);
+ if(name===null||!name.trim())return;
+ const handle=prompt("Enter your username:",currentUser.handle.replace("@",""));
+ if(handle===null||!handle.trim())return;
+ currentUser.name=name.trim();
+ currentUser.handle="@"+handle.trim().replace(/\s/g,"");
+ localStorage.setItem("vybexName",currentUser.name);
+ localStorage.setItem("vybexHandle",currentUser.handle);
+ renderAll();
+}
+
+function showProfileTab(tab){
+ profileTab=tab;
+ renderProfile();
+}
+
+function renderProfile(){
+ $("profileName").textContent=currentUser.name;
+ $("profileHandle").textContent=currentUser.handle;
+ $("profileAvatar").textContent=currentUser.name.charAt(0).toUpperCase();
+ $("myFollowing").textContent=following.size;
+ $("myLikes").textContent=videos.filter(v=>myVideoIds.includes(v.id)).reduce((a,v)=>a+v.likes,0);
+ $("myPosts").textContent=myVideoIds.length;
+ let list=profileTab==="posts"?
+ videos.filter(v=>myVideoIds.includes(v.id)):
+ videos.filter(v=>saved.has(v.id));
+ $("profileGrid").innerHTML=list.length?list.map(v=>`
+ <div class="discover-card" onclick="playFromDiscover(${v.id})">
+ <strong>${escapeHTML(v.art||v.title)}</strong>
+ <span>${formatNumber(v.likes)} likes</span>
+ </div>`).join(""):'<div class="empty">Nothing here yet.</div>';
+}
+
+function renderDiscover(){
+ const categories=["Music","Sports","Gaming","Comedy","Lifestyle","Education","Travel","Food","Art"];
+ $("discoverGrid").innerHTML=categories.map(c=>{
+  const count=videos.filter(v=>v.category.toLowerCase()===c.toLowerCase()).length;
+  return `<div class="discover-card" onclick="discoverCategory('${c}')">
+   <strong>#${c}</strong><span>${count} videos</span>
+  </div>`;
+ }).join("");
+}
+
+function discoverCategory(c){
+ navigate("home");
+ activeCategory=c;
+ document.querySelectorAll(".pills .pill").forEach(b=>{
+  b.classList.toggle("active",b.textContent===c);
+ });
+ renderFeed("homeFeed",videos.filter(v=>v.category.toLowerCase()===c.toLowerCase()));
+}
+
+function renderTrends(){
+ const counts={};
+ videos.forEach(v=>counts[v.category]=(counts[v.category]||0)+1);
+ const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ $("trends").innerHTML=sorted.map(([c,n],i)=>`
+ <div class="trend"><strong>${i+1}. #${escapeHTML(c)}</strong>
+ <span class="muted">${n} videos</span></div>`).join("");
+}
+
+function renderSuggested(){
+ const creators=[...new Set(videos.map(v=>v.handle))]
+ .filter(h=>h!==currentUser.handle);
+ $("suggested").innerHTML=creators.slice(0,5).map(h=>{
+  const v=videos.find(x=>x.handle===h);
+  return `<div class="creator-row">
+   <div class="avatar">${escapeHTML(v.user.charAt(0))}</div>
+   <div style="flex:1">${escapeHTML(v.user)}
+   <div class="muted">${escapeHTML(h)}</div></div>
+   <button class="small-btn" onclick="toggleFollow('${h}')">${following.has(h)?"Following":"Follow"}</button>
+  </div>`;
+ }).join("");
+}
+
+function clearHistory(){
+ history=[];
+ renderAll();
+}
+
+function renderAll(){
+ renderFeed("homeFeed",activeCategory==="All"?videos:
+ videos.filter(v=>v.category.toLowerCase()===activeCategory.toLowerCase()));
+ renderFeed("followingFeed",videos.filter(v=>following.has(v.handle)));
+ renderFeed("savedFeed",videos.filter(v=>saved.has(v.id)));
+ renderFeed("historyFeed",history.map(id=>videos.find(v=>v.id===id)).filter(Boolean));
+ renderDiscover();
+ renderProfile();
+ renderTrends();
+ renderSuggested();
+ $("studioPosts").textContent=myVideoIds.length;
+ $("studioLikes").textContent=videos.filter(v=>myVideoIds.includes(v.id)).reduce((a,v)=>a+v.likes,0);
+ $("studioList").innerHTML=myVideoIds.length?
+ videos.filter(v=>myVideoIds.includes(v.id)).map(v=>`
+ <div class="trend"><strong>${escapeHTML(v.title)}</strong>
+ <span class="muted">${formatNumber(v.likes)} likes · ${v.comments.length} comments</span>
+ <button class="small-btn" onclick="deleteVideo(${v.id})">Delete</button>
+ </div>`).join(""):'<p class="muted">Your published videos will appear here.</p>';
+}
+
+function deleteVideo(id){
+ if(!confirm("Delete this video?"))return;
+ const v=videos.find(v=>v.id===id);
+ if(v?.url)URL.revokeObjectURL(v.url);
+ videos=videos.filter(v=>v.id!==id);
+ myVideoIds=myVideoIds.filter(x=>x!==id);
+ liked.delete(id);saved.delete(id);
+ renderAll();
+}
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("vybexTheme",document.body.classList.contains("light")?"light":"dark");
+}
+
+if(localStorage.getItem("vybexTheme")==="light"){
+ document.body.classList.add("light");
+}
+
+renderAll();
+</script>
+</body>
+</html>
